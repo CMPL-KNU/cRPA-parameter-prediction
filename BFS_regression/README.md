@@ -14,6 +14,7 @@ For each input feature, the following transformations are generated:
 
 | Transformation | Symbol |
 |---|---|
+| Constant | 1 |
 | Identity | x |
 | Inverse | 1/x |
 | Square root | √x |
