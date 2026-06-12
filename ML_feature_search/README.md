@@ -103,7 +103,7 @@ Model-specific hyperparameters:
 |---|---|---|
 | `n_estimators` | 300 | Number of boosting rounds |
 | `learning_rate` | 0.1 | Step size shrinkage |
-| `max_features` | `'sqrt'` | Number of features for best split |
+| `max_features` | `'sqrt'` | Feature subset size per split (√n_features) |
 | `loss` | `'ls'` | Loss function (least squares) |
 | `random_state` | 40 | Random seed for reproducibility |
 
@@ -113,7 +113,7 @@ Model-specific hyperparameters:
 |---|---|---|
 | `n_estimators` | 250 | Number of trees |
 | `criterion` | `'mse'` | Split quality measure |
-| `max_features` | `'sqrt'` | Number of features for best split |
+| `max_features` | `'sqrt'` | Feature subset size per split (√n_features) |
 | `random_state` | 40 | Random seed for reproducibility |
 
 ## Usage
