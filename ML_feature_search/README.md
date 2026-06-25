@@ -104,7 +104,7 @@ Model-specific hyperparameters:
 | `n_estimators` | 300 | Number of boosting rounds |
 | `learning_rate` | 0.1 | Step size shrinkage |
 | `max_features` | `'sqrt'` | Feature subset size per split (√n_features) |
-| `loss` | `'ls'` | Loss function (least squares) |
+| `loss` | `'ls'` | Loss function (least squares; use `'squared_error'` for scikit-learn ≥ 1.0) |
 | `random_state` | 40 | Random seed for reproducibility |
 
 **Random Forest** (`RF_feature_combo_search.py`):
