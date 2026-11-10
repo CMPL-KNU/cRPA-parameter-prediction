@@ -6,6 +6,7 @@ def result_dir_make(target_path):
         if not os.path.exists(target_path):
             print("Make directory %s"%(target_path))
             os.makedirs(target_path)
+            #print("")
     except OSError:
         print('Error: Failed to create directory : ' +  target_path)
 
