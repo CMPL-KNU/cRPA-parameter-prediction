@@ -49,8 +49,6 @@ e_i(LOO) = e_i / (1 - h_ii)
 
 This is exactly equivalent to refitting the model N times (apart from floating-point round-off), so every candidate can be validated by LOOCV at the cost of a single fit. Candidates are ranked by LOOCV MAE. Candidates whose fit fails or for which 1 − h<sub>ii</sub> ≈ 0 are discarded.
 
-> **Note.** Candidates containing numerically extreme terms (e.g., `inv_exp` of a large-valued feature, ~10⁻³⁰) are ill-conditioned, and their coefficients may differ between platforms or library versions. Such candidates have large LOOCV errors and do not affect the top-ranked expressions.
-
 ## Requirements
 
 - Python 3.7+
@@ -63,16 +61,6 @@ This is exactly equivalent to refitting the model N times (apart from floating-p
 ```bash
 pip install pandas numpy scikit-learn tqdm openpyxl
 ```
-
-## Tested Environment
-
-The following package versions were used in the paper:
-
-| Package | Version |
-|---|---|
-| Python | 3.7.7 |
-| numpy | 1.19.1 |
-| scikit-learn | 0.23.2 |
 
 ## Input Data Format
 
