@@ -8,7 +8,7 @@ This folder contains the machine learning code used in the following paper:
 
 ## Overview
 
-These scripts perform an exhaustive search over all combinations of 1 to 12 descriptors and evaluate each combination with ensemble regression models using leave-one-out cross-validation (LOOCV). They were used to identify the optimal descriptor subsets for predicting cRPA-derived Hubbard parameters (U<sub>eff</sub>, V, J) of transition-metal oxides.
+These scripts perform an exhaustive search over all combinations of the given descriptors and evaluate each combination with ensemble regression models using leave-one-out cross-validation (LOOCV). They were used to identify the optimal descriptor subsets for predicting cRPA-derived Hubbard parameters (U<sub>eff</sub>, V, J) of transition-metal oxides.
 
 | File | Description |
 |---|---|
@@ -50,28 +50,20 @@ The following package versions were used in the paper:
 
 The dataset used in this study is available from the corresponding author upon reasonable request.
 
-Set the path to your CSV file in the CONFIG section of each script:
+The input file should be a CSV file where:
+- The first column contains the **sample names** (used as prediction labels)
+- One column contains the **target variable** (y)
+- A contiguous block of columns contains the **descriptors** (X)
+
+Set the file path and the column positions in the CONFIG section of each script:
 
 ```python
-chart = pd.read_csv('Dataset/cRPA_DATASET.csv')
+chart = pd.read_csv('Dataset/cRPA_DATASET.csv')  # input file
+X_train = chart.iloc[:, 6:]                       # descriptor columns (from the 7th column onwards)
+y_train = chart.iloc[:, 3]                        # target column (4th column)
 ```
 
-| Column index | Content |
-|---|---|
-| 0 | Sample name (used as prediction label) |
-| 2 | J |
-| 3 | U<sub>eff</sub> |
-| 4 | V |
-| 6 onwards | Descriptors (X) |
-
-The scripts are set up for U<sub>eff</sub>. To predict V or J, change the target column (and `result_name`):
-
-```python
-X_train = chart.iloc[:, 6:]  # descriptor columns
-y_train = chart.iloc[:, 3]   # target: 3 = Ueff, 4 = V, 2 = J
-```
-
-In `nested_CV_RF_GBR_XGB.py`, change `TARGET_COLUMN_INDEX` (and `RESULT_DIR`, `RESULT_PREFIX`) in the same way.
+In `nested_CV_RF_GBR_XGB.py`, the corresponding settings are `DATA_FILE`, `FEATURE_START_COLUMN_INDEX`, `TARGET_COLUMN_INDEX`, and `MATERIAL_COLUMN_INDEX`. When changing the target, also change `result_name` (or `RESULT_DIR` and `RESULT_PREFIX`) so that results are not overwritten.
 
 ## Configuration
 
@@ -96,7 +88,7 @@ Model hyperparameters:
 ### Fully nested LOOCV (`nested_CV_RF_GBR_XGB.py`)
 
 - **Outer loop:** LOOCV over all samples.
-- **Inner loop:** within each outer-training fold, every model (RF/GBR/XGB) and every descriptor subset (1–12 descriptors) is evaluated by inner LOOCV (`INNER_CV_MODE = "LOOCV"`; 5-fold `"KFOLD"` is also available).
+- **Inner loop:** within each outer-training fold, every model (RF/GBR/XGB) and every descriptor subset (from `MIN_FEATURES` to `MAX_FEATURES` descriptors) is evaluated by inner LOOCV (`INNER_CV_MODE = "LOOCV"`; 5-fold `"KFOLD"` is also available).
 - The candidate with the lowest inner MAE (RMSE as tie-breaker) is refitted on the outer-training data and used to predict the held-out sample.
 
 Hyperparameters are the same as in the exhaustive search scripts.
@@ -110,7 +102,7 @@ python XGB_LOOCV.py
 python nested_CV_RF_GBR_XGB.py
 ```
 
-The exhaustive search evaluates 4,095 descriptor combinations (2¹² − 1) per model, and the nested LOOCV repeats this search for all three models inside every outer fold. Both are computationally intensive; use `n_cpu` / `N_CPU` > 1 to parallelize.
+For n descriptors, the exhaustive search evaluates up to 2ⁿ − 1 descriptor combinations per model (e.g., 4,095 for 12 descriptors), and the nested LOOCV repeats this search for all three models inside every outer fold. Both are computationally intensive; use `n_cpu` / `N_CPU` > 1 to parallelize.
 
 ## Output
 
@@ -118,7 +110,7 @@ The exhaustive search evaluates 4,095 descriptor combinations (2¹² − 1) per 
 
 Two Excel workbooks are written to `{result_root_folder}/` and updated after each descriptor count is finished:
 
-**`{result_name}_1to12F_LOOCV_MAE_sorted.xlsx`** — an `All_results` sheet and one sheet per descriptor count (`1F`, `2F`, ...), sorted by `test_MAE`:
+**`{result_name}_1to{N}F_{cv}_MAE_sorted.xlsx`** (e.g., `cRPA_Ueff_RF_1to12F_LOOCV_MAE_sorted.xlsx`; N = maximum number of descriptors, cv = `LOOCV` or `{k}fold`) — an `All_results` sheet and one sheet per descriptor count (`1F`, `2F`, ...), sorted by `test_MAE`:
 
 | Column | Description |
 |---|---|
@@ -130,7 +122,7 @@ Two Excel workbooks are written to `{result_root_folder}/` and updated after eac
 | `R2(normal)`, `MSE(normal)` | In-sample R² and MSE of the full-data fit |
 | `importance_{descriptor}` | Feature importance of each selected descriptor (full-data fit) |
 
-**`Prediction-{result_name}_1to12F_LOOCV_MAE_sorted.xlsx`** — an `Actual_values` sheet and the out-of-fold prediction of each sample for every combination.
+**`Prediction-{result_name}_1to{N}F_{cv}_MAE_sorted.xlsx`** — an `Actual_values` sheet and the out-of-fold prediction of each sample for every combination.
 
 ### Fully nested LOOCV
 
